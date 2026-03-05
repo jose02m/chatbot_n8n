@@ -1,0 +1,293 @@
+{
+  "name": "1_Actualizar_Productos",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b088384-c442-40a2-87cf-4fddf63baec3",
+              "name": "msg",
+              "value": "={{ `Productos actualizados: ${$items(\"UPSERT Products Vector\").length}` }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        672
+      ],
+      "id": "827b8029-1a0f-43cf-be16-a98aae96e634",
+      "name": "Edit Fields",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1104,
+        688
+      ],
+      "id": "2a983813-f214-4a7d-9685-03579dc13ce9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "url": "https://fakestoreapi.com/products",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -880,
+        688
+      ],
+      "id": "fb67deec-124a-4a52-b1eb-78f9a698893c",
+      "name": "Post API"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cf8c4cf-f3ed-4ddc-9468-9ebb85573867",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "095ba1ab-63cf-47da-a9a1-e0635b6e6cd2",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "0c9a9c98-9a4d-4b4e-b3a5-260428af8cad",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "f6766b9c-b888-4393-ba07-b433387e42b4",
+              "name": "description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "581da9c4-8a0a-4d53-b3db-84be81b1cdf5",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -656,
+        688
+      ],
+      "id": "c9dd825e-c5d9-40f3-aad5-7e794398ed60",
+      "name": "Prepare Vector1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        672
+      ],
+      "id": "e0a9f031-7eaa-44e8-a2dd-dbf65740d356",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"text-embedding-3-small\",\n  \"input\": \"{{ $json.description }}\",\n  \"encoding_format\": \"float\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -432,
+        608
+      ],
+      "id": "141e7a6f-a480-4696-b2f7-2d29f809a217",
+      "name": "Generate embedding ",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "12F5hLgOAKLBKGe5",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/products?on_conflict=id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $items(\"Merge\").map(i => ({\n  id: i.json.id,\n  title: i.json.title,\n  price: i.json.price,\n  category: i.json.category,\n  description: i.json.description,\n  description_vector: i.json.data[0].embedding,\n})) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        16,
+        672
+      ],
+      "id": "ecdc5deb-4943-41a3-96a5-c1bfb666c2f1",
+      "name": "UPSERT Products Vector",
+      "alwaysOutputData": false,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Post API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post API": {
+      "main": [
+        [
+          {
+            "node": "Prepare Vector1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Vector1": {
+      "main": [
+        [
+          {
+            "node": "Generate embedding ",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "UPSERT Products Vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate embedding ": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UPSERT Products Vector": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a910d763-71e4-4546-b0da-d66bd4d807ec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "IxM7zPOaZwxgytt93yEQL",
+  "tags": []
+}

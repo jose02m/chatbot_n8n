@@ -1,0 +1,174 @@
+{
+  "name": "Telegram Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        -32
+      ],
+      "id": "6305124c-0eee-412d-820a-304049caee98",
+      "name": "Telegram Trigger",
+      "webhookId": "45a10d12-ddc2-481f-aa3d-9beb68cda22b",
+      "credentials": {
+        "telegramApi": {
+          "id": "hmXqXZKpGRKQ8LxY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "182373f1-3f5e-4fb7-baaf-f26c9b9f62e2",
+              "name": "user_id",
+              "value": "={{ String($json.message.chat.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "71fb550b-2b58-46bd-9df1-91d12cb0d4eb",
+              "name": "text",
+              "value": "={{ $json.message.text ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -32
+      ],
+      "id": "7e4b0f3e-f791-459b-956f-f742903bc4c0",
+      "name": "Build Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://auton8n.americana.edu.co/webhook/chatbot_airis",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $json.user_id }}\",\n  \"text\": \"{{$json.text}}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        48,
+        -32
+      ],
+      "id": "12cf789b-ed34-4e9d-b200-c50c2a79b7ee",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Build Payload').item.json.user_id }}",
+        "text": "={{ $json.data }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -32
+      ],
+      "id": "bb674deb-935b-4a8a-b5d4-5b8efb6ead8b",
+      "name": "Send a text message",
+      "webhookId": "2b4573b1-4c40-4ccf-85fe-d32d9326a38c",
+      "credentials": {
+        "telegramApi": {
+          "id": "hmXqXZKpGRKQ8LxY",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 412048334,
+          "message": {
+            "message_id": 5,
+            "from": {
+              "id": 5571180417,
+              "is_bot": false,
+              "first_name": "J",
+              "last_name": "M",
+              "username": "jcm_02mm",
+              "language_code": "es"
+            },
+            "chat": {
+              "id": 5571180417,
+              "first_name": "J",
+              "last_name": "M",
+              "username": "jcm_02mm",
+              "type": "private"
+            },
+            "date": 1772401841,
+            "text": "Hola"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Payload": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cc1b3763-931f-4e51-aa71-3e842d38cbb0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "ZxHYvPocvQOi3qoZs4I1e",
+  "tags": []
+}

@@ -1,0 +1,237 @@
+{
+  "name": "2_Informe_Productos",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -384,
+        -96
+      ],
+      "id": "9cf0172f-f082-4219-ab29-7372b0584c0a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "097c1238-3c31-4d37-b23f-0e8c39c5ff50",
+              "name": "report_url",
+              "value": "={{ \"https://auton8n.americana.edu.co/webhook/4f48c375-5cde-4e16-b373-64ce7aad096e/report/\" +  $('Save token and query search').item.json.token }}",
+              "type": "string"
+            },
+            {
+              "id": "b1d6047a-9a1a-4767-abb1-5894351fe02d",
+              "name": "email",
+              "value": "={{ $('Generate Token').item.json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -96
+      ],
+      "id": "2b6baa72-d585-4b0f-b324-f7f5af51567d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "INFORME DE PRODUCTOS 📊",
+        "message": "=Tu url : {{ $json.report_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        -96
+      ],
+      "id": "94ae626d-1614-4df3-87b1-3766607dc436",
+      "name": "Send a message",
+      "webhookId": "804e3ba1-09fb-432f-8491-0742026f845d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7N22uw190dpLhfGE",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const token = Date.now().toString(36) + Math.random().toString(36).substring(2);\n\nreturn [{\n  ...$json,\n  report_token: token\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -96
+      ],
+      "id": "a99ab264-3285-4a03-8b95-5770b2862335",
+      "name": "Generate Token"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/reports",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"token\": \"{{ $json.report_token }}\",\n  \"query_text\": \"{{ $('When Executed by Another Workflow').item.json.body.text }}\",\n  \"user_id\": \"{{$json.user_id}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "a509ffac-a2da-44e4-8795-bbd1d6a0fc97",
+      "name": "Save token and query search",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $json.user_id }}&select=*",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "fa317093-754d-4124-8f40-7a0c3849c805",
+      "name": "Get user data",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "user_id": 5571180417,
+          "body": {
+            "text": "2"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get user data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Token": {
+      "main": [
+        [
+          {
+            "node": "Save token and query search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save token and query search": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user data": {
+      "main": [
+        [
+          {
+            "node": "Generate Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8f91b037-d89c-4378-8b36-b77fd4e799b0",
+  "meta": {
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "XPwpca88esuBNeMVgpCzK",
+  "tags": []
+}

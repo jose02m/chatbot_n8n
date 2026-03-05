@@ -1,0 +1,133 @@
+{
+  "name": "3_Terminar_Sesion",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        -48
+      ],
+      "id": "222ea4af-8d5b-41d9-8635-71b5ac3cab07",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_active\": false,\n  \"verification_code\": null,\n  \"verified\": false,\n  \"locked\": false,\n  \"stage\": \"SESION_ENDED\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        16,
+        -48
+      ],
+      "id": "3e5360f1-d604-4c44-ba9b-f94579146da0",
+      "name": "Update Status User",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57fd26d9-cc45-42e8-8913-e1e34f1a51b6",
+              "name": "msg",
+              "value": "Sesión finalizada correctamente. Estados reiniciados.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        -48
+      ],
+      "id": "76599cbc-beb7-4b84-b4bc-e163fc9fe2ae",
+      "name": "Message"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "user_id": "u5",
+          "email": "jcmartinez@litoral.edu.co",
+          "verified": true,
+          "verification_code": 583264,
+          "session_active": false,
+          "locked": false,
+          "created_at": "2026-02-25T20:12:22.518066+00:00",
+          "updated_at": "2026-02-27T17:05:45.458949+00:00"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Update Status User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status User": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8689e314-fe85-4031-9826-d5dd1e503bef",
+  "meta": {
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "KQBMCF5lNNmBAd9zYvK8e",
+  "tags": []
+}

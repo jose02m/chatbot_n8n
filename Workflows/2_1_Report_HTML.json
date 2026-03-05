@@ -1,0 +1,420 @@
+{
+  "name": "2_1_Report_HTML",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "report/:token",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -912,
+        -128
+      ],
+      "id": "7a418e6e-7fd5-4eec-a1a2-c505c66021c6",
+      "name": "Webhook",
+      "webhookId": "4f48c375-5cde-4e16-b373-64ce7aad096e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1//rpc/match_products",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query_embedding\": [{{ $json.data[0].embedding }}],\n  \"match_count\": 20,\n  \"min_similarity\": 0.23\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -16,
+        -128
+      ],
+      "id": "395e7839-e6bd-4040-85f2-96b937830d5d",
+      "name": "Get Products",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "36991bf7-9b22-4b0b-843c-e65bff3f2d27",
+              "leftValue": "={{ $json.token }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        -128
+      ],
+      "id": "1054173f-164a-4379-875b-c58d68ab7c85",
+      "name": "Valid Token"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        -224
+      ],
+      "id": "988340d2-5e9d-4c30-9dff-2272f96fdd69",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\n\nconst fmtPrice = (v) => {\n  const n = Number(v);\n  if (Number.isNaN(n)) return v ?? '';\n  return n.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });\n};\n\nconst escapeHtml = (s) => String(s ?? '')\n  .replaceAll('&','&amp;')\n  .replaceAll('<','&lt;')\n  .replaceAll('>','&gt;')\n  .replaceAll('\"','&quot;')\n  .replaceAll(\"'\",\"&#039;\");\n\nconst cards = items.map((p) => `\n  <article class=\"pcard\">\n    <div class=\"pname\" title=\"${escapeHtml(p.title)}\">${escapeHtml(p.title)}</div>\n    <div class=\"meta\">\n      <span class=\"tag\">${escapeHtml(p.category ?? 'Sin categoría')}</span>\n      <span class=\"price\">${escapeHtml(fmtPrice(p.price))}</span>\n    </div>\n  </article>\n`).join(\"\");\n\nconst html = `<!doctype html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>Informe de Productos</title>\n  <style>\n    :root{\n      --bg:#0b1220;\n      --card:#0f1a2b;\n      --muted:#9fb0c6;\n      --text:#e9f0fb;\n      --line: rgba(255,255,255,.08);\n      --accent:#5dd6ff;\n      --tagbg: rgba(93,214,255,.12);\n      --pricebg: rgba(120,255,180,.10);\n      --pricebd: rgba(120,255,180,.22);\n      --pricefg: #b7ffd2;\n    }\n    body{\n      margin:0; background: radial-gradient(1200px 600px at 20% 0%, rgba(93,214,255,.18), transparent 60%),\n                      radial-gradient(1000px 500px at 90% 10%, rgba(255,120,180,.12), transparent 55%),\n                      var(--bg);\n      color:var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;\n    }\n    .wrap{ max-width: 1100px; margin: 0 auto; padding: 28px 16px 44px; }\n    .header{\n      display:flex; gap:16px; align-items:flex-end; justify-content:space-between;\n      margin-bottom:18px;\n    }\n    .titlebox h1{ margin:0; font-size: 26px; letter-spacing:.2px; }\n    .titlebox p{ margin:6px 0 0; color:var(--muted); font-size: 13px; }\n\n    .stat{\n      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));\n      border: 1px solid var(--line);\n      padding: 10px 12px; border-radius: 14px; min-width: 180px;\n      box-shadow: 0 12px 30px rgba(0,0,0,.25);\n    }\n    .stat .k{ color:var(--muted); font-size:12px; }\n    .stat .v{ font-size:20px; font-weight:700; margin-top:4px; }\n\n    .grid{\n      display:grid;\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: 12px;\n    }\n\n    .pcard{\n      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));\n      border: 1px solid var(--line);\n      border-radius: 18px;\n      padding: 14px 14px 12px;\n      box-shadow: 0 14px 40px rgba(0,0,0,.25);\n      overflow:hidden;\n      position:relative;\n    }\n\n    .pcard::before{\n      content:\"\";\n      position:absolute;\n      inset:-2px;\n      background: radial-gradient(600px 120px at 20% 0%, rgba(93,214,255,.14), transparent 60%);\n      pointer-events:none;\n    }\n\n    .pname{\n      position:relative;\n      font-size: 14px;\n      font-weight: 650;\n      line-height: 1.25;\n      margin: 0 0 10px 0;\n\n      /* Evita que títulos larguísimos dañen la card */\n      display: -webkit-box;\n      -webkit-line-clamp: 3;\n      -webkit-box-orient: vertical;\n      overflow: hidden;\n    }\n\n    .meta{\n      position:relative;\n      display:flex;\n      gap:8px;\n      flex-wrap:wrap; /* clave para móvil */\n      align-items:center;\n    }\n\n    .tag, .price{\n      display:inline-block;\n      padding: 6px 10px;\n      border-radius: 999px;\n      font-size: 12px;\n      white-space: nowrap;\n    }\n\n    .tag{\n      border: 1px solid rgba(93,214,255,.25);\n      background: var(--tagbg);\n      color: var(--accent);\n    }\n\n    .price{\n      border: 1px solid var(--pricebd);\n      background: var(--pricebg);\n      color: var(--pricefg);\n      font-variant-numeric: tabular-nums;\n    }\n\n    .empty{\n      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));\n      border: 1px solid var(--line);\n      border-radius: 18px;\n      padding: 28px 18px;\n      text-align:center;\n      color:var(--muted);\n      box-shadow: 0 14px 40px rgba(0,0,0,.25);\n    }\n    .empty .ico{ font-size: 42px; margin-bottom: 10px; }\n    .empty h2{ margin:0; color:var(--text); font-size:18px; }\n    .empty p{ margin:8px 0 0; font-size: 13px; line-height:1.5; }\n\n    .footer{\n      margin-top: 14px; color: var(--muted); font-size: 12px;\n    }\n\n    @media (max-width: 980px){\n      .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }\n    }\n    @media (max-width: 600px){\n      .wrap{ padding: 22px 14px 34px; }\n      .header{ flex-direction: column; align-items:flex-start; }\n      .stat{ width:100%; min-width:0; }\n      .grid{ grid-template-columns: 1fr; }\n    }\n  </style>\n</head>\n\n<body>\n  <div class=\"wrap\">\n    <div class=\"header\">\n      <div class=\"titlebox\">\n        <h1>Informe de Productos</h1>\n        <p>Consulta realizada: ${ $('Get token and query search').first().json.query_text } </p>\n      </div>\n      <div class=\"stat\">\n        <div class=\"k\">Total de productos</div>\n        <div class=\"v\">${items.length}</div>\n      </div>\n    </div>\n\n    ${\n      items.length\n        ? `<section class=\"grid\">${cards}</section>`\n        : `<div class=\"empty\">\n             <div class=\"ico\">😕</div>\n             <h2>Ups… no encontramos productos</h2>\n             <p>En este momento no contamos con productos que coincidan con tu búsqueda.</p>\n           </div>`\n    }\n\n    <div class=\"footer\">\n      Generado por n8n • ${new Date().toLocaleString('es-CO')}\n    </div>\n  </div>\n</body>\n</html>`;\n\nreturn [{ body: html }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -224
+      ],
+      "id": "4d0a7a51-94b9-4cc2-846b-b85b827110d8",
+      "name": "Build HTML",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"model\": \"text-embedding-3-small\",\n \"input\": \"{{ $json.query_text }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -240,
+        -128
+      ],
+      "id": "d7da6fb0-40a1-4687-805a-abbdd70c5cc1",
+      "name": "Get Vector",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        },
+        "openAiApi": {
+          "id": "DHS7ueuImz0luSuI",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/reports?token=eq.{{$json.params.token}}&select=*",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -688,
+        -128
+      ],
+      "id": "265a2db1-f09d-42c7-9f3e-92854c3faf31",
+      "name": "Get token and query search",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        -32
+      ],
+      "id": "227b4dc3-9d08-4256-9832-f9ffda080f85",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = `<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n<title>Sin resultados</title>\n\n<style>\n:root{\n  --bg:#0b1220;\n  --card:#0f1a2b;\n  --muted:#9fb0c6;\n  --text:#e9f0fb;\n  --line: rgba(255,255,255,.08);\n  --accent:#5dd6ff;\n}\n\nbody{\n  margin:0;\n  background: radial-gradient(1200px 600px at 20% 0%, rgba(93,214,255,.18), transparent 60%),\n              radial-gradient(1000px 500px at 90% 10%, rgba(255,120,180,.12), transparent 55%),\n              var(--bg);\n  color:var(--text);\n  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;\n  display:flex;\n  align-items:center;\n  justify-content:center;\n  height:100vh;\n}\n\n.card{\n  max-width:520px;\n  text-align:center;\n  padding:40px 32px;\n  border-radius:20px;\n  border:1px solid var(--line);\n  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));\n  box-shadow:0 20px 60px rgba(0,0,0,.45);\n}\n\n.icon{\n  font-size:56px;\n  margin-bottom:14px;\n}\n\nh1{\n  margin:0;\n  font-size:24px;\n  letter-spacing:.2px;\n}\n\np{\n  margin-top:10px;\n  color:var(--muted);\n  font-size:14px;\n  line-height:1.5;\n}\n\n.tip{\n  margin-top:20px;\n  padding:12px 16px;\n  border-radius:12px;\n  background:rgba(93,214,255,.08);\n  border:1px solid rgba(93,214,255,.2);\n  font-size:13px;\n  color:var(--accent);\n}\n\n.footer{\n  margin-top:18px;\n  font-size:12px;\n  color:var(--muted);\n}\n</style>\n\n</head>\n\n<body>\n\n<div class=\"card\">\n\n  <div class=\"icon\">😕</div>\n\n  <h1>Ups… no encontramos productos</h1>\n\n  <p>\n    En este momento no contamos con productos que coincidan con la búsqueda realizada.\n  </p>\n\n  <div class=\"tip\">\n    Intenta buscar con otros términos o revisa nuevamente más tarde.\n  </div>\n\n  <div class=\"footer\">\n    Sistema de consulta de productos • ${new Date().toLocaleString('es-CO')}\n  </div>\n\n</div>\n\n</body>\n</html>`;\n\nreturn [{ body: html }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -32
+      ],
+      "id": "5293d433-a85a-47de-98af-14811ebd34fa",
+      "name": "Build HTML1",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "29e15107-6092-4688-bcfc-2ba301b44351",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "5bb08d39-5113-4319-bcfa-fd36ad1beb74",
+      "name": "If"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "auton8n.americana.edu.co",
+            "x-real-ip": "190.145.26.5",
+            "x-forwarded-for": "190.145.26.5",
+            "x-forwarded-proto": "https",
+            "upgrade-insecure-requests": "1",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "navigate",
+            "sec-fetch-user": "?1",
+            "sec-fetch-dest": "document",
+            "sec-ch-ua": "\"Not:A-Brand\";v=\"99\", \"Google Chrome\";v=\"145\", \"Chromium\";v=\"145\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "es-ES,es;q=0.9",
+            "priority": "u=0, i",
+            "cookie": "rl_page_init_referrer=RudderEncrypt%3AU2FsdGVkX1%2BojOaEXXgtXEyNNMuZzPEreXEllYHR0pA%3D; rl_page_init_referring_domain=RudderEncrypt%3AU2FsdGVkX1%2FBpdBkxdppMmtMzFI%2FLRTte7gZoqOlMF8%3D; rl_anonymous_id=RudderEncrypt%3AU2FsdGVkX1%2FIGpzwU%2FQ%2FXrf7Y4o7axAJWWOguEi97hbcDcbvEGjaY34%2FH%2FCRYxjOK%2Br2jxD7rsJnFHipV7iFXQ%3D%3D; rl_user_id=RudderEncrypt%3AU2FsdGVkX1%2Bd1sdbk5xVH1TjYPRalbO6Mr1T89enOSt4SAw3xTdKmEvNV1whgKBbWQyEM%2FhujRBpzaQrPdwB0P2NcIUNf1ZjLS2tYK0PA09XFwZkZ9ZdebLmU1qRgtn1f7ptmbC8MdLz0wfAbKqbqv8903yjaasvjQMVDTE5Fik%3D; rl_trait=RudderEncrypt%3AU2FsdGVkX1%2BPuHXuMHIEEZjaREsA0Tx5Ob%2FZfjGi4v8juVKLOsDijL4PKca40Drr0Q1BAk16gjY56qSukylKRKpywIkT712QIbV5%2FBVU46YbxUZxF4SK60moseW84FD6B6HErA14b9O7GMR%2BNQTHGUxcTNcA2zSolxRQBgqwI5Q%3D; rl_session=RudderEncrypt%3AU2FsdGVkX182owSZ0MvVE%2B%2B4rZP2UHCd%2B9YGwAsXkGp3OEBTq1YJFNPxBh2htcyp%2Bg2rS%2FBpHxRK2bry20lIZYIqwPY87299ElANR7xTu3%2FWit4OcbyGcY7hMyJpvQZHDBmRfpampwIOwB0Tiuh1Bw%3D%3D; ph_phc_4URIAm1uYfJO7j8kWSe0J8lc8IqnstRLS7Jx8NcakHo_posthog=%7B%22%24device_id%22%3A%22019cbe68-ac31-7db6-bc95-174826cfbff8%22%2C%22distinct_id%22%3A%220a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae%23d6687961-9dd7-4f22-8801-623cf9f1e8ae%22%2C%22%24sesid%22%3A%5B1772730117549%2C%22019cbeec-bfeb-7414-9ce9-5424682827f3%22%2C1772729712616%5D%2C%22%24epp%22%3Atrue%2C%22%24initial_person_info%22%3A%7B%22r%22%3A%22%24direct%22%2C%22u%22%3A%22https%3A%2F%2Fauton8n.americana.edu.co%2Fsignin%3Fredirect%3D%25252Fworkflow%25252FHqgpOePZBBtPeJTC%22%7D%2C%22%24user_state%22%3A%22identified%22%7D"
+          },
+          "params": {
+            "token": "mmdprgc672q7s7ckstg"
+          },
+          "query": {},
+          "body": {},
+          "webhookUrl": "https://auton8n.americana.edu.co/webhook/4f48c375-5cde-4e16-b373-64ce7aad096e/report/:token",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get token and query search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Token": {
+      "main": [
+        [
+          {
+            "node": "Get Vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Products": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Vector": {
+      "main": [
+        [
+          {
+            "node": "Get Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get token and query search": {
+      "main": [
+        [
+          {
+            "node": "Valid Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9ec236bd-c133-4d7a-9325-5dd4a2c22b23",
+  "meta": {
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "bKBl3DDIdrI_U0R412S1H",
+  "tags": []
+}

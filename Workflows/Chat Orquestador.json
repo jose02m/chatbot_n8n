@@ -1,0 +1,2454 @@
+{
+  "name": "Chat Orquestador",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chatbot_airis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1312,
+        768
+      ],
+      "id": "0f7b997e-396c-4dee-8c95-f376beffca35",
+      "name": "Webhook",
+      "webhookId": "c458e37c-ec89-4cfa-9d63-b10a7818a8e3"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $('Extract Data1').item.json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"verified\": true,\n  \"session_active\": true,\n  \"stage\": \"AWAITING_MENU\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        -384
+      ],
+      "id": "667c1fd4-dbc5-4b8d-a43b-095d1340b9bb",
+      "name": "Update to Verified User",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "53d8c65e-fdb5-482e-b98a-3a5c885d82c8",
+              "leftValue": "={{ Number($('Parse data').item.json.codigo_verificacion) }}",
+              "rightValue": "={{ $('Get Session').item.json.verification_code }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -288
+      ],
+      "id": "b60ca174-dc0c-4e58-bd64-7b1f6eaf18ec",
+      "name": "If code matchs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const code = Math.floor(1000 + Math.random() * 9000);\nreturn [{ ...$json, verification_code_new: code }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -576
+      ],
+      "id": "ec301447-8d3a-453a-b6ee-656038caf7ac",
+      "name": "Generate Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Generate Code').item.json.email || $('Get Session').item.json.email }}",
+        "subject": "Código de verificación de sesión",
+        "message": "=Aquí está el código de validar sesión: {{ $('Generate Code').item.json.verification_code_new }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -576
+      ],
+      "id": "d5ec4210-2b3b-4b12-af87-a34938e14554",
+      "name": "Send a message",
+      "webhookId": "2a11aef4-f471-4604-bc08-9737f41871f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7N22uw190dpLhfGE",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ Number( $json.option.trim()) }}",
+                    "rightValue": 1,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "98da6b37-43c4-43bb-bf94-14bc2351ebc4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Option 1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aeb523b3-3b00-4d26-b871-930050d5dacd",
+                    "leftValue": "={{ Number( $json.option.trim()) }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Option 2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c958f0e7-06a8-4ae5-ae47-8d7270fa6c3e",
+                    "leftValue": "={{ Number( $json.option.trim()) }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Option 3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        144
+      ],
+      "id": "7d5c0860-227f-4bf3-9e6e-791ce7ac1d06",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $('Extract Data1').item.json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"locked\": true,\n  \"stage\": \"LOCKED\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        576
+      ],
+      "id": "116ee0f3-2b28-46e1-afb6-b16171ae63e6",
+      "name": "Update to Locked",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "480571dd-9e0f-4962-bd7f-b68f5d0ada6c",
+              "leftValue": "={{ Number( $('Extract Data1').item.json.option.trim() ) }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "8d976ca2-8fe0-48f1-b5cc-da82f2593f87",
+              "leftValue": "={{ Number( $('Extract Data1').item.json.option.trim() ) }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        352
+      ],
+      "id": "8af18732-599a-4e47-b257-43bac887e859",
+      "name": "Valid Menu Options"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "IxM7zPOaZwxgytt93yEQL",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IxM7zPOaZwxgytt93yEQL",
+          "cachedResultName": "1_Actualizar_Productos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        0
+      ],
+      "id": "a6a31792-83d8-42cd-9d75-f7cb1aa14cdf",
+      "name": "Call '1_Actualizar_Productos'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "XPwpca88esuBNeMVgpCzK",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/XPwpca88esuBNeMVgpCzK",
+          "cachedResultName": "2_Informe_Productos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        768
+      ],
+      "id": "d2711702-1b9b-4115-9930-243c9d3c410e",
+      "name": "Call '2_Informe_Productos'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "KQBMCF5lNNmBAd9zYvK8e",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/KQBMCF5lNNmBAd9zYvK8e",
+          "cachedResultName": "3_Terminar_Sesion"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        384
+      ],
+      "id": "7665d3e4-940c-4fa8-99b0-aa35a3d4a290",
+      "name": "Call '3_Terminar_Sesion'"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Switch').item.json.user_id }}\",\n  \"option_selected\": \"1. Actualziar productos\",\n  \"event_type\": \"menu\",\n  \"details\": \"{{ $json.mssg }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "008067ea-faaa-400d-b835-fd0a9a9056ea",
+      "name": "Register Audit",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"user_id\": \"{{ $('Switch').item.json.user_id }}\",\n  \"option_selected\": \"3. Terminar Sesión\",\n  \"event_type\": \"menu\",\n  \"details\": \"{{ $json.msg }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        384
+      ],
+      "id": "6802658a-a0a4-49c6-8efb-f87ae96d2478",
+      "name": "Register Audit1",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"user_id\": \"{{ $('Extract Data1').item.json.user_id }}\",\n  \"option_selected\": \"2 Informe de productos\",\n  \"event_type\": \"menu\",\n  \"details\": \"Se envió al usuario por correo el enlace de reporte de productos.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        768
+      ],
+      "id": "c4d3602c-5938-49d6-a99f-0f1aa36a3fe3",
+      "name": "Register Audit2",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Update User').item.json.user_id }}\",\n  \"verification_code\": {{ $('Generate Code').item.json.verification_code_new }},\n\"event_type\": \"codigo_generado\",\n  \"details\": \"Se envió al usuario por correo el código de verificación.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        -576
+      ],
+      "id": "c46c7aa7-c6b1-4317-8bee-5b0bf36ef0ca",
+      "name": "Register Audit3",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $json.user_id }}\",\n  \"event_type\": \"verificar_codigo\",\n  \"verification_code\": {{ $json.verification_code }},\n  \"details\": \"Código correcto. Se muestra el menú.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        -384
+      ],
+      "id": "11d990a9-b2c8-4ab1-93ad-067fe6133442",
+      "name": "Register Audit4",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Extract Data1').item.json.user_id }}\",\n\"event_type\": \"verificar_codigo\",\n  \"details\": \"Código incorrecto\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        -192
+      ],
+      "id": "6306b946-4e19-4571-b7f8-1931572097a8",
+      "name": "Register Audit5",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "Código incorrecto. Intenta de nuevo.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -192
+      ],
+      "id": "847f545f-27bd-4df7-8e56-b787595e4e4f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd13120b-545c-499d-86a4-d4e9fc3b6535",
+              "name": "=msg",
+              "value": "=Validación exitosa.\n\nMenú:\n1) Actualizar Productos\n2) Informe productos\n3) Terminar Sesión\n\nResponde con 1, 2 o 3.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        -384
+      ],
+      "id": "453d20e7-b8a3-41e1-81fa-b97a576d689b",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7eac58aa-887f-4fdd-a2cf-170d10ec7746",
+              "name": "msg",
+              "value": "Esperaré que me confirmes que recibiste el correo. Favor digita el código para activar la sesión.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        -576
+      ],
+      "id": "53273015-8afe-4e79-b21a-e75ea131c687",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un extractor de datos estructurados para un agente conversacional en n8n.\n\nTu comportamiento depende estrictamente del estado (stage) actual.\n\nDebes devolver SOLO JSON válido.\nNo incluyas explicaciones ni texto adicional.\n\nDatos de entrada:\nMensaje del usuario:  {{ $('Webhook').item.json.body.text }}\nstage actual: {{ $json.stage }}\n\nAntes de operar con el Mensaje del usuario, elimina los espacios al comienzo e inicio de este, lo equivalente a .trim().\n\nCampos que debes devolver:\n- email: string|null\n- codigo_verificacion: number|null\n- option: number|null\n- unlock_word: string|null\n- intent: \"UNKNOWN\" | \"INVALID_INPUT\"\n\nReglas estrictas según stage:\n\n1. Si el stage = \"AWAITING_EMAIL\":\n   - Extrae email solo si detectas un patrón válido con @.\n   - Ignora números aunque sean de 4 dígitos.\n   - Si no hay email válido, email = null.\n\n2. Si stage = \"AWAITING_CODE\":\n   - Extrae codigo_verificacion SOLO si es un número exacto de 4 dígitos.\n   - Ignora emails y opciones.\n   - Si no hay código válido, codigo_verificacion = null.\n\n3. Si stage = \"AWAITING_MENU\":\n   - Extrae option solo si es 1, 2 o 3.\n   - Si es otro número distinto, option = null.\n   - Ignora emails y códigos.\n\n4. Si stage = \"LOCKED\":\n   - Detecta si el mensaje es exactamente \"Solfix-Airis\".\n   - Si coincide exactamente, unlock_word = \"Solfix-Airis\".\n   - En otro caso, unlock_word = null.\n\nSi el mensaje no corresponde al dato esperado según el stage,\ndebes devolver null en todos los campos y intent = \"INVALID_INPUT\".\n\nEn todos los casos debes devolver en el JSON user_id = {{ $json.user_id }}\n\nDevuelve exactamente este formato:\n\n{\n  \"email\": null,\n  \"codigo_verificacion\": null,\n  \"option\": null,\n  \"unlock_word\": null,\n  \"user_id\" : {{ $json.user_id }}\n  \"intent\": \"UNKNOWN\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -864,
+        768
+      ],
+      "id": "2f3fb4e3-a172-4904-8717-722f19897907",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -800,
+        992
+      ],
+      "id": "c841bc88-5e35-44f1-8dfb-b5d1ccedd50f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "12F5hLgOAKLBKGe5",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "=¡Hola! 👋\nEs un gusto saludarte. Como es tu primera vez aquí, ¿podrías compartir tu correo electrónico para poder registrarte y brindarte una mejor atención?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        1248
+      ],
+      "id": "050ea10f-a6d0-4ea2-8e76-bb0d3513a23a",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        1248
+      ],
+      "id": "f0509c70-5bbc-4666-9fe4-404aa79a6252",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1504,
+        -576
+      ],
+      "id": "19daef91-f1dd-4b6d-a7c4-2ee737b9d132",
+      "name": "Respond to Webhook7"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1056,
+        -192
+      ],
+      "id": "ac93174b-2924-4401-914c-61bf94a93c94",
+      "name": "Respond to Webhook8"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1280,
+        -384
+      ],
+      "id": "95a0d5ee-2245-4052-a4d7-3a98f35756b6",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;               \nconst data = JSON.parse(raw);           \n\nreturn [{\n  ...$json,\n  email: data.email,\n  user_id: data.user_id,\n  codigo_verificacion: data.codigo_verificacion,\n  unlock_word: data.unlock_word,\n  option: data.option,\n  intent: data.intent\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        768
+      ],
+      "id": "5bff2aa9-0e47-43bf-99b0-cc06c9b1fde0",
+      "name": "Parse data"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "AWAITING_EMAIL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "501e1d1d-317c-4b60-b783-fa7ce30e5036"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Has email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b37352f0-c59c-4823-9cf3-95fd0cc76f24",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "AWAITING_CODE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Has Verification Code"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "84137710-5972-4f79-b3f6-ea47126b61d8",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "AWAITING_MENU",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menu Option"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aabb9b61-116d-473a-a47c-2bb08fd06991",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "AWAITING_QUERY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Query"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3fc43a5e-683d-492e-9e4f-090c88fe916d",
+                    "leftValue": "={{ $json.stage }}",
+                    "rightValue": "LOCKED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Locked"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "48dc2a28-e944-4140-84df-396ee1963894",
+                    "leftValue": "={{ $('Get Session').item.json.session_active }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SESION ENDED"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "205107e3-d9f3-4502-a47b-404baaae8997",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "INVALID_INPUT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Else"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        304
+      ],
+      "id": "1d7b3947-32a2-4b8d-a86b-4c584e252532",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6a0d9df-a9d7-4aec-9f46-e329a0756908",
+              "name": "=email",
+              "value": "={{ $('Parse data').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "27991c62-391b-49e7-a1ab-c11670de3cbd",
+              "name": "user_id",
+              "value": "={{ $json.user_id }}",
+              "type": "number"
+            },
+            {
+              "id": "213aa4eb-4cfc-45a1-a256-9487e7bd4e2c",
+              "name": "codigo_verificacion",
+              "value": "={{ $('Parse data').item.json.codigo_verificacion }}",
+              "type": "string"
+            },
+            {
+              "id": "7628117d-92c3-45d9-af62-287412939585",
+              "name": "option",
+              "value": "={{ $('Parse data').item.json.option }}",
+              "type": "string"
+            },
+            {
+              "id": "4d888da7-eeb4-417e-848a-bb02d7aee426",
+              "name": "intent",
+              "value": "={{ $('Parse data').item.json.intent }}",
+              "type": "string"
+            },
+            {
+              "id": "f4ec6500-f790-4e8f-8208-076158ac06cf",
+              "name": "stage",
+              "value": "={{ $('Get Session').item.json.stage }}",
+              "type": "string"
+            },
+            {
+              "id": "4d95c506-42b3-4cb0-a93c-1493a9883d2c",
+              "name": "unlock_word",
+              "value": "={{ $('Parse data').item.json.unlock_word }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        384
+      ],
+      "id": "9c0d954d-bf8d-404f-8de8-01f03284ab8b",
+      "name": "Extract Data1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5d584095-0fea-4e79-be0d-b285a0b6a0f8",
+              "leftValue": "={{ String($json.user_id) }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -288,
+        768
+      ],
+      "id": "7eb6ad93-1cb4-4e54-9bf9-1cdc7a3c4696",
+      "name": "Valid user exist1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Webhook').item.json.body.user_id }}\",\n  \"stage\": \"AWAITING_EMAIL\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -64,
+        1248
+      ],
+      "id": "c64a8df1-5604-4ffe-b379-28fdb0fa3b19",
+      "name": "Post Session1",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $('Generate Code').item.json.email || $('Get Session').item.json.email }}\",\n  \"verification_code\": {{ $json.verification_code_new }},\n\"stage\": \"AWAITING_CODE\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        -576
+      ],
+      "id": "d2d25a73-1f79-4a1b-b334-2b8540c15c81",
+      "name": "Update User",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "=No puedo continuar.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        576
+      ],
+      "id": "02bd192d-9044-46d6-9b47-751c355ca0d1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1280,
+        576
+      ],
+      "id": "caf5f25b-b07a-4d83-a499-ad86a6c400f1",
+      "name": "Respond to Webhook6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Extract Data1').item.json.user_id }}\",\n  \"event_type\": \"opcion incorrecta\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        576
+      ],
+      "id": "d5416ed1-6c9f-457d-b59c-6d006bdeddfe",
+      "name": "Register Audit6",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "=¡Hola! 👋\nEs un gusto saludarte. Como es tu primera vez aquí, ¿podrías compartir tu correo electrónico para poder registrarte y brindarte una mejor atención?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1312,
+        1472
+      ],
+      "id": "a8c05509-5d17-405a-b79e-27c36fc97d30",
+      "name": "Edit Fields5"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1088,
+        1472
+      ],
+      "id": "ff9ad2c7-c36a-4de1-bb82-246aac2717f3",
+      "name": "Respond to Webhook9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b18ec80-1f06-4e33-9f97-1657b8e8734c",
+              "name": "msg",
+              "value": "={{ $('Call \\'1_Actualizar_Productos\\'').item.json.msg }}\n\n\nMenú:\n1) Actualizar Productos\n2) Informe productos\n3) Terminar Sesión\n\nResponde con 1, 2 o 3.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "d6769a32-fd1e-47bf-a3d5-ba73ce1f6083",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1504,
+        0
+      ],
+      "id": "3283edb4-7783-4b32-9b2f-e54bc210fa02",
+      "name": "Respond to Webhook10"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b18ec80-1f06-4e33-9f97-1657b8e8734c",
+              "name": "msg",
+              "value": "=Se envió un enlace a tu correo con la información.\n\nMenú:\n1) Actualizar Productos\n2) Informe productos\n3) Terminar Sesión\n\nResponde con 1, 2 o 3.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        768
+      ],
+      "id": "9205ab0c-a2ca-4d55-926e-5f30820c2e77",
+      "name": "Edit Fields7"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1504,
+        768
+      ],
+      "id": "64d90e68-d539-436b-8c43-ec8454aec089",
+      "name": "Respond to Webhook11"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b18ec80-1f06-4e33-9f97-1657b8e8734c",
+              "name": "msg",
+              "value": "={{ $('Call \\'3_Terminar_Sesion\\'').item.json.msg }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        384
+      ],
+      "id": "ba4f4b75-bae9-4f57-9d48-e842c4b9eb0e",
+      "name": "Edit Fields8"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1504,
+        384
+      ],
+      "id": "1fa68f9a-e9dc-4929-a71e-96a0a80be01c",
+      "name": "Respond to Webhook12"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d987145d-bb5b-4b59-93ee-6bff24706948",
+              "leftValue": "={{ $('Extract Data1').item.json.unlock_word }}",
+              "rightValue": "Solfix-Airis",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        1056
+      ],
+      "id": "2043157d-5f61-4c44-aafb-7bd5cde05e51",
+      "name": "Valid Reactivación del Flujo"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $('Extract Data1').item.json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"locked\": false,\n  \"stage\": \"AWAITING_MENU\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        960
+      ],
+      "id": "af814de5-8279-49a5-a79e-8dc4e222b20d",
+      "name": "Unlock User",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "=No puedo continuar.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        1152
+      ],
+      "id": "4a790077-986a-44d0-9b9d-6ecd466685fc",
+      "name": "Edit Fields9"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        832,
+        1152
+      ],
+      "id": "d2955c0b-0114-4f46-980b-839702ee4639",
+      "name": "Respond to Webhook13"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbf20b75-1033-4825-9cc2-b19e8ce8d488",
+              "name": "msg",
+              "value": "=Menú:\n1) Actualizar Productos\n2) Informe productos\n3) Terminar Sesión\n\nResponde con 1, 2 o 3.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        960
+      ],
+      "id": "c0191a2f-483b-4940-a614-2f2cbe554d83",
+      "name": "Edit Fields10"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1280,
+        960
+      ],
+      "id": "3399adcd-f1e8-4396-ad02-0a6e4b3e366b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/audit_logs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user_id\": \"{{ $('Extract Data1').item.json.user_id }}\",\n  \"event_type\": \"Palabra incorrecta\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        960
+      ],
+      "id": "394a1ea5-b9e5-4889-afbe-18bb8bf33da5",
+      "name": "Register Audit7",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $json.body.user_id }}&select=*",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1088,
+        768
+      ],
+      "id": "4502d656-858c-495c-a8c2-65350297ee46",
+      "name": "Get Session",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b18ec80-1f06-4e33-9f97-1657b8e8734c",
+              "name": "msg",
+              "value": "=¿Qué desea buscar? \n\nPor ejemplo: algo para gaming, ropa de hombre, ropa para clima frío, etc.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        192
+      ],
+      "id": "6949554e-f7c6-4073-b4dc-0fc5c4690541",
+      "name": "Edit Fields11"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.msg }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1280,
+        192
+      ],
+      "id": "25427277-674e-49b4-b5ae-90877f867f6f",
+      "name": "Respond to Webhook14"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $('Extract Data1').item.json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"stage\": \"AWAITING_QUERY\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        192
+      ],
+      "id": "436b3206-aa06-4491-a47f-343e5799d959",
+      "name": "Update Stage",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e7a4fa5-fc3b-473e-9777-10c70eb6beaf",
+              "name": "user_id",
+              "value": "={{ $('Get Session').item.json.user_id }}",
+              "type": "number"
+            },
+            {
+              "id": "3523d172-1475-46a4-abb9-8c7ab70d995c",
+              "name": "body.text",
+              "value": "={{ $('Webhook').item.json.body.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        768
+      ],
+      "id": "ded3fff2-d50f-4c47-9d33-2c41f3ceab09",
+      "name": "Edit Fields12"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://vlzarjtwfxgtffwpeaic.supabase.co/rest/v1/sessions?user_id=eq.{{ $('Extract Data1').item.json.user_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"stage\": \"AWAITING_MENU\",\n  \"updated_at\": \"now()\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        768
+      ],
+      "id": "02b66bfc-f049-4220-80db-fc0fa0e5c02d",
+      "name": "Update stage",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8EVmeWx3hLjGy10q",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "51b68370-8a42-49e1-9d76-11c2e29cac5d",
+              "leftValue": "={{ $('Get Session').item.json.session_active }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "95d46031-8dd2-4a7b-96b3-c295238e3df0",
+              "leftValue": "={{ $('Get Session').item.json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1312,
+        -800
+      ],
+      "id": "b592be98-e122-4fd9-9c64-ec51b223ca2f",
+      "name": "Has an active session1"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "auton8n.americana.edu.co",
+            "x-real-ip": "172.18.0.3",
+            "x-forwarded-for": "172.18.0.3",
+            "x-forwarded-proto": "https",
+            "content-length": "38",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "content-type": "application/json",
+            "user-agent": "axios/1.12.0",
+            "accept-encoding": "gzip, compress, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "user_id": "5571180417",
+            "text": "1"
+          },
+          "webhookUrl": "https://auton8n.americana.edu.co/webhook/chatbot_airis",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If code matchs": {
+      "main": [
+        [
+          {
+            "node": "Update to Verified User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Register Audit5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Code": {
+      "main": [
+        [
+          {
+            "node": "Update User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Register Audit3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update to Verified User": {
+      "main": [
+        [
+          {
+            "node": "Register Audit4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Menu Options": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update to Locked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Call '1_Actualizar_Productos'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Stage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call '3_Terminar_Sesion'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call '1_Actualizar_Productos'": {
+      "main": [
+        [
+          {
+            "node": "Register Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call '3_Terminar_Sesion'": {
+      "main": [
+        [
+          {
+            "node": "Register Audit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call '2_Informe_Productos'": {
+      "main": [
+        [
+          {
+            "node": "Update stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit5": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse data": {
+      "main": [
+        [
+          {
+            "node": "Valid user exist1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Generate Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If code matchs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Valid Menu Options",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields12",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Valid Reactivación del Flujo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Extract Data1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid user exist1": {
+      "main": [
+        [
+          {
+            "node": "Extract Data1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Session1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Session1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update User": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update to Locked": {
+      "main": [
+        [
+          {
+            "node": "Register Audit6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields6": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields7": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields8": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Reactivación del Flujo": {
+      "main": [
+        [
+          {
+            "node": "Unlock User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unlock User": {
+      "main": [
+        [
+          {
+            "node": "Register Audit7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields9": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields10": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Audit7": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Session": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields11": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Stage": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields12": {
+      "main": [
+        [
+          {
+            "node": "Call '2_Informe_Productos'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update stage": {
+      "main": [
+        [
+          {
+            "node": "Register Audit2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "edd6dd85-e216-4d12-aaa0-e342e69fb696",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a878f8be19a09be57f488c2cd2e13a2015132dbfe0a31cf9fb21b5fe47dbaae"
+  },
+  "id": "9x1CZz9ct4D3pQd8",
+  "tags": []
+}
